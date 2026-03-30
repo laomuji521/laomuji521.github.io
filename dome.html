@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>千年营造 · 斗拱形制演变 | 中国古建筑智慧</title>
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #fefaf5;
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, 'Microsoft YaHei', sans-serif;
+            line-height: 1.5;
+        }
+
+        /* 平滑淡出全局效果 */
+        .fade-in-global {
+            animation: gentleFadeIn 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+        }
+
+        @keyframes gentleFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 滚动时区块淡入效果 */
+        .fade-on-scroll {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.9s ease, transform 0.7s ease;
+        }
+
+        .fade-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            list-style-type: none;
+            display: flex;
+            justify-content: center;
+            background-color: #3e2a2a;
+            padding: 12px 0;
+            margin: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(2px);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.sticky-scrolled {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            background-color: #2f201e;
+            padding: 10px 0;
+        }
+
+        .navbar li {
+            margin: 0 8px;
+            list-style: none;
+        }
+
+        .navbar a:link,
+        .navbar a:visited {
+            display: block;
+            width: 100px;
+            font-weight: bold;
+            color: #f9e7cf;
+            text-align: center;
+            padding: 8px 4px;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            border-radius: 30px;
+        }
+
+        .navbar a:hover {
+            color: #e34234;
+            background-color: rgba(255, 245, 225, 0.2);
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+
+            .navbar a:link,
+            .navbar a:visited {
+                width: 70px;
+                font-size: 0.75rem;
+                padding: 6px 0;
+            }
+
+            .navbar {
+                padding: 8px 0;
+            }
+        }
+
+        /* 主标题区域 */
+        .hero-title {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .hero-title h1 {
+            color: #b33b2c;
+            font-size: 5rem;
+            letter-spacing: 8px;
+            font-weight: 800;
+            text-shadow: 2px 2px 12px rgba(0, 0, 0, 0.08);
+            line-height: 1.2;
+        }
+
+        @media (max-width: 680px) {
+            .hero-title h1 {
+                font-size: 2.8rem;
+                letter-spacing: 4px;
+            }
+        }
+
+        /* 简介区域 */
+        .intro-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+            margin: 0 auto;
+        }
+
+        .picture {
+            flex: 0 0 550px;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        .picture img {
+            width: 100%;
+            height: auto;
+            border-radius: 32px;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        .jj {
+            flex: 0 0 600px;
+            max-width: 600px;
+            background: rgba(250, 245, 235, 0.5);
+            padding: 20px;
+            border-left: 5px solid #d9b48b;
+            border-radius: 24px 8px 24px 8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .jj p {
+            font-size: 1.05rem;
+            line-height: 1.65;
+        }
+
+        /* 构件卡片区域 */
+        .components-section {
+            max-width: 1400px;
+            margin: 40px auto 30px;
+            padding: 0 30px;
+        }
+
+        .components-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #8b5a2b;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .components-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .component-card {
+            width: 300px;
+            background: #fffef9;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9dfcf;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.12);
+            border-color: #c7a86b;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e8ddce, #d4c4ae);
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 18px;
+        }
+
+        .card-content h3 {
+            font-size: 1.6rem;
+            color: #b1624b;
+            margin-bottom: 8px;
+            border-left: 4px solid #c28a65;
+            padding-left: 12px;
+        }
+
+        .card-content p {
+            color: #5a4a3a;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .card-footer {
+            padding: 12px 18px 18px;
+            border-top: 1px solid #f0e8dc;
+            font-size: 0.75rem;
+            color: #b27d40;
+            text-align: center;
+        }
+
+        /* 原有构造组成区域 */
+        .structure-section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        .structure-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            margin: 30px auto;
+        }
+
+        .head {
+            flex: 0 0 550px;
+            max-width: 550px;
+            background: #fffaf3;
+            padding: 25px;
+            border-radius: 32px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            min-height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .head img {
+            width: 100%;
+            border-radius: 28px;
+        }
+
+        .gz {
+            flex: 0 0 550px;
+            max-width: 550px;
+            background: #fffaf3;
+            padding: 25px;
+            border-radius: 32px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .gz p {
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .fourth-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            margin: 30px auto;
+        }
+
+        .fourth-image {
+            flex: 0 0 550px;
+            max-width: 550px;
+            background: #fffaf3;
+            padding: 25px;
+            border-radius: 32px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            min-height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fourth-image img {
+            width: 100%;
+            border-radius: 28px;
+        }
+
+        .fourth-text {
+            flex: 0 0 550px;
+            max-width: 550px;
+            background: #fffaf3;
+            padding: 25px;
+            border-radius: 32px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .fourth-text h4 {
+            font-size: 1.5rem;
+            color: #b1624b;
+            margin-bottom: 20px;
+            border-left: 4px solid #c28a65;
+            padding-left: 15px;
+        }
+
+        /* 构件展示区域 */
+        .zl {
+            width: 100%;
+            max-width: 1320px;
+            margin: 80px auto 60px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            padding: 0 20px;
+        }
+
+        .zl1,
+        .zl2,
+        .zl3,
+        .zl4 {
+            width: 300px;
+            min-height: 150px;
+            background: #fff6ed;
+            border: 1px solid #e2cfb3;
+            border-radius: 28px;
+            transition: all 0.3s ease;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .component-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .zl1:hover,
+        .zl2:hover,
+        .zl3:hover,
+        .zl4:hover {
+            transform: translateY(-8px);
+            border-color: #bc8f6b;
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.12);
+            background: #fff9f0;
+        }
+
+        .zl1 h3,
+        .zl2 h3,
+        .zl3 h3,
+        .zl4 h3 {
+            font-size: 1.8rem;
+            color: #b1624b;
+            margin-bottom: 8px;
+            border-left: 4px solid #c28a65;
+            padding-left: 12px;
+        }
+
+        .section-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin: 80px 0 30px;
+            font-size: 2.8rem;
+            color: #8b3c2c;
+        }
+
+        .section-title span {
+            background: linear-gradient(120deg, #f3e1c0, #fcf3e6);
+            padding: 0 20px;
+            border-radius: 60px;
+        }
+
+        h3[id],
+        div[id] {
+            scroll-margin-top: 85px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7a5a4a;
+            background: #efe1cf;
+            margin-top: 80px;
+        }
+
+        /* 回到顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 50px;
+            height: 50px;
+            background-color: #b1624b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            border: 2px solid #f9e7cf;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background-color: #8b3c2c;
+            transform: scale(1.1);
+        }
+
+        .back-to-top svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        /* 轮播组件样式 */
+        .carousel {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 560px;
+            margin: 0 auto;
+            border-radius: 36px;
+            overflow: hidden;
+            background: #0a0f1a;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .carousel {
+                height: 480px;
+                border-radius: 28px;
+            }
+        }
+
+        .slides-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.65s cubic-bezier(0.25, 0.92, 0.45, 1);
+            z-index: 1;
+            background-color: #11161f;
+        }
+
+        .slide.active {
+            opacity: 1;
+            z-index: 10;
+        }
+
+        .slide-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0.92) contrast(1.03);
+        }
+
+        .slide-inner-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
+            padding: 1.8rem 2rem 1.5rem;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .inner-title {
+            font-size: clamp(1.4rem, 5vw, 2.2rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 0.3rem;
+        }
+
+        .inner-desc {
+            font-size: clamp(0.85rem, 3.5vw, 1.05rem);
+            color: rgba(255, 248, 225, 0.95);
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 52px;
+            height: 52px;
+            background: rgba(20, 28, 38, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 35;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 245, 200, 0.6);
+            color: #fff7e8;
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .nav-arrow:hover {
+            background: #fff4df;
+            color: #1f2a3a;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .arrow-left {
+            left: 22px;
+        }
+
+        .arrow-right {
+            right: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .nav-arrow {
+                width: 42px;
+                height: 42px;
+                font-size: 1.7rem;
+            }
+
+            .arrow-left {
+                left: 12px;
+            }
+
+            .arrow-right {
+                right: 12px;
+            }
+
+            .slide-inner-caption {
+                padding: 1rem 1.2rem;
+            }
+        }
+
+        .dots-container {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            z-index: 35;
+            padding: 6px 20px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(10px);
+            width: fit-content;
+            margin: 0 auto;
+            border-radius: 50px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: rgba(245, 240, 215, 0.7);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dot.active {
+            background: #ffefb9;
+            width: 30px;
+            border-radius: 20px;
+        }
+
+        .autoplay-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 24px;
+            z-index: 36;
+            width: 44px;
+            height: 44px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 245, 200, 0.7);
+            color: #fff7e8;
+            font-size: 1.4rem;
+        }
+
+        .external-text-area {
+            max-width: 1200px;
+            width: 100%;
+            margin: 1.5rem auto 0 auto;
+            background: rgba(30, 40, 55, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 28px;
+            padding: 1.2rem 2rem;
+            box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 245, 200, 0.3);
+        }
+
+        .external-dynamic-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .external-title {
+            font-size: clamp(1.5rem, 5vw, 2.3rem);
+            font-weight: 800;
+            background: linear-gradient(120deg, #ffffff, #ffe6b3);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .external-desc {
+            font-size: clamp(0.95rem, 4vw, 1.2rem);
+            color: #f0ecd8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .external-desc::before {
+            content: "➤";
+            color: #ffda88;
+        }
+
+        .text-fade-up {
+            animation: fadeUp 0.4s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 可视化区域样式 */
+        .visualization-container {
+            background: #fffef9;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9dfcf;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .viz-header {
+            background: #f7f0e3;
+            padding: 14px 20px;
+            border-bottom: 1px solid #e1d2bc;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #7a562e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .viz-header i {
+            margin-right: 10px;
+            color: #c28a4b;
+        }
+
+        .view-full-link {
+            background: #b27d40;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-full-link:hover {
+            background: #8b5a2b;
+            transform: translateY(-2px);
+        }
+
+        .era-selector {
+            background: #fff8ef;
+            border-radius: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 20px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2d5c0;
+        }
+
+        .era-btn {
+            background: transparent;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 6px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5c3e22;
+            font-family: inherit;
+        }
+
+        .era-btn:hover {
+            background: #e7d9c8;
+            transform: translateY(-2px);
+        }
+
+        .era-btn.active {
+            background: #b27d40;
+            color: white;
+            box-shadow: 0 2px 8px rgba(178, 125, 64, 0.3);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 380px;
+            padding: 12px;
+        }
+
+        .full-width-chart {
+            height: 420px;
+        }
+
+        .chart-note {
+            padding: 0 15px 12px 15px;
+            font-size: 0.7rem;
+            color: #9b7b5b;
+        }
+
+        /* 构件详情模态框 */
+        .detail-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .detail-content {
+            background: linear-gradient(135deg, #fffaf3, #fef5ea);
+            max-width: 900px;
+            width: 90%;
+            max-height: 85vh;
+            border-radius: 32px;
+            position: relative;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(188, 143, 107, 0.3);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        .detail-header {
+            background: linear-gradient(135deg, #b27d40, #8b5a2b);
+            padding: 20px 30px;
+            color: white;
+            border-radius: 32px 32px 0 0;
+        }
+
+        .detail-header h2 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .detail-body {
+            padding: 30px;
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 280px;
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            background: #e8ddce;
+        }
+
+        .detail-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-description {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #3a2a2a;
+        }
+
+        .detail-description p {
+            margin-bottom: 15px;
+        }
+
+        .detail-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(188, 143, 107, 0.1);
+            border-radius: 20px;
+        }
+
+        .detail-section h4 {
+            color: #b1624b;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        .detail-section ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            background: #8b3c2c;
+            transform: scale(1.05);
+        }
+
+        /* 著名人物板块样式 */
+        .people-section {
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 0 30px;
+        }
+
+        .people-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .person-card {
+            background: #fffef9;
+            border-radius: 32px;
+            overflow: hidden;
+            width: 320px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9dfcf;
+            transition: all 0.3s ease;
+        }
+
+        .person-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .person-image {
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #d4c4ae, #c0aa8a);
+        }
+
+        .person-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .person-content {
+            padding: 24px;
+        }
+
+        .person-content h3 {
+            font-size: 1.5rem;
+            color: #b1624b;
+            margin-bottom: 8px;
+        }
+
+        .person-content .person-year {
+            color: #c28a65;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        .person-content p {
+            color: #5a4a3a;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        .person-quote {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(188, 143, 107, 0.1);
+            border-radius: 16px;
+            font-style: italic;
+            color: #8b5a2b;
+        }
+
+        @media (max-width: 1200px) {
+
+            .picture,
+            .jj,
+            .head,
+            .gz,
+            .fourth-image,
+            .fourth-text {
+                flex: 0 0 90%;
+                max-width: 90%;
+            }
+
+            .structure-wrapper,
+            .fourth-wrapper {
+                gap: 20px;
+                flex-direction: column;
+            }
+
+            .head,
+            .gz,
+            .fourth-image,
+            .fourth-text {
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏 - 添加著名人物链接 -->
+    <ul class="navbar">
+        <li><a href="#a">主要简介</a></li>
+        <li><a href="#b">构造组成</a></li>
+        <li><a href="#c">代表建筑</a></li>
+        <li><a href="#d">形制演变</a></li>
+        <li><a href="#f">建筑大师</a></li>
+        <li><a href="#e">推荐书籍</a></li>
+    </ul>
+
+    <!-- 主视觉 -->
+    <div class="hero-title fade-on-scroll">
+        <h1>千年营造<br>斗拱形制演变</h1>
+    </div>
+
+    <!-- 主要简介区域 -->
+    <div class="section-container" id="a">
+        <h3 class="section-title"><span>📜 主要简介</span></h3>
+        <div class="intro-wrapper">
+            <div class="picture fade-on-scroll">
+                <img src="古建筑中的斗拱.jpg" alt="斗拱特写">
+            </div>
+            <div class="jj fade-on-scroll">
+                <p>斗拱，别称斗栱、料拱、斗科、欂栌(bó
+                    lú)，是中国木构架建筑结构的关键性部件，主要是由"斗"与"拱"两类构件拼接形成一组功能构件。斗拱位于柱顶、额枋和屋顶之间，是逐层出挑支承传递的构件组合。基本构件有斗、拱、翘、昂、升五种。佛光寺东大殿与南禅寺大殿是现存最早的实物斗拱，其他的代表建筑还有紫禁城太和殿、应县木塔、蓟县独乐寺等。斗拱的产生是伴随木作技术的发展而来的。西周，发展出了于柱上施斗拱的形式。战国时，斗拱在檐下的应用已较普遍。汉代至南北朝，斗拱在建筑中悬挑屋檐作用的凸显，类型呈现多样并在建筑上大量出现。隋唐时期，形制趋于完善。宋代，发展已经成熟并趋于定型化。不仅柱头铺作与转角铺作的形制已经完善，而且补间铺作的尺度与形式已和柱头铺作趋于统一。明清两朝，斗拱的结构功能退化装饰诉求上升，装饰性愈发突出。在混凝土等新的建筑材料出现之后，斗拱也和古典木构建筑一起退出了历史的舞台。斗拱是与柱额、大屋顶及出檐等建筑元素一起成为中国建筑艺术的特征，具有承受荷载、抗震卸载、等级象征、美观装饰、加大出挑、建筑模数等功能。同时，斗拱是中国古建筑美学和工程技术的完美结合，具有极高的历史、文化和艺术价值，证明了中国古代建筑家的智慧、独创性和艺术才华。这个错综复杂的包围系统展示了功能性、强度、象征意义和文化自豪感的和谐融合，体现了中国丰富的建筑传统。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 构造组成区域 -->
+    <div id="b" style="scroll-margin-top: 85px;"></div>
+    <h3 class="section-title"><span>🏗️ 构造组成</span></h3>
+
+    <!-- 6个构件小网页卡片 -->
+    <div class="components-section">
+        <div class="components-subtitle">📌 点击下方卡片，查看构件详细图解</div>
+        <div class="components-grid">
+            <div class="component-card" data-component="dou">
+                <div class="card-image"><img src="https://picsum.photos/id/104/400/280.jpg" alt="斗构件"></div>
+                <div class="card-content">
+                    <h3>🪵 斗</h3>
+                    <p>承托各种拱、昂的方形木块，因状如旧时量米的斗而得名。宋《营造法式》中称"科"。</p>
+                </div>
+                <div class="card-footer">📖 点击查看详细图解 →</div>
+            </div>
+
+            <div class="component-card" data-component="gong">
+                <div class="card-image"><img src="https://picsum.photos/id/106/400/280.jpg" alt="拱构件"></div>
+                <div class="card-content">
+                    <h3>📐 拱</h3>
+                    <p>横向弧形木构件，层层出挑，如飞鸟展翼，分担屋檐重量。分为正心拱、万拱、瓜拱等。</p>
+                </div>
+                <div class="card-footer">📖 点击查看详细图解 →</div>
+            </div>
+
+            <div class="component-card" data-component="sheng">
+                <div class="card-image"><img src="https://picsum.photos/id/126/400/280.jpg" alt="升构件"></div>
+                <div class="card-content">
+                    <h3>⚙️ 升</h3>
+                    <p>位于拱的两端，形似小斗，用于承托上一层拱或枋，形成精密咬合。宋代称"斗"。</p>
+                </div>
+                <div class="card-footer">📖 点击查看详细图解 →</div>
+            </div>
+
+            <div class="component-card" data-component="qiao">
+                <div class="card-image"><img src="https://picsum.photos/id/127/400/280.jpg" alt="翘构件"></div>
+                <div class="card-content">
+                    <h3>🌀 翘</h3>
+                    <p>纵向出跳构件，增加出檐深度。宋代称"华拱"，清代称"翘"。每出一跳称"一跳"。</p>
+                </div>
+                <div class="card-footer">📖 点击查看详细图解 →</div>
+            </div>
+
+            <div class="component-card" data-component="ang">
+                <div class="card-image"><img src="https://picsum.photos/id/128/400/280.jpg" alt="昂构件"></div>
+                <div class="card-content">
+                    <h3>📌 昂</h3>
+                    <p>斜置悬挑构件，前端下斜。唐辽多见真昂，明清多为假昂，增强挑檐功能。</p>
+                </div>
+                <div class="card-footer">📖 点击查看详细图解 →</div>
+            </div>
+
+            <div class="component-card" data-component="shuatou">
+                <div class="card-image"><img src="https://picsum.photos/id/129/400/280.jpg" alt="耍头衬枋头"></div>
+                <div class="card-content">
+                    <h3>🔩 耍头·衬枋头</h3>
+                    <p>位于最上层，稳定整体构架，与梁架结合，使斗拱群形成整体。耍头装饰性强。</p>
+                </div>
+                <div class="card-footer">📖 点击查看详细图解 →</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 原有构造组成图片和文字区域 -->
+    <div class="structure-section">
+        <div class="structure-wrapper">
+            <div class="head fade-on-scroll">
+                <img src="斗拱构造结构.jpg" alt="斗拱结构分解图">
+            </div>
+            <div class="gz fade-on-scroll">
+                <p>1.
+                    斗拱，位于梁枋、檐檩之间。斗拱由若干个拱件，相互咬合，层层垒叠而组成。基本拱件有5种，即：斗、拱、翘、昂、升。将这些独立拱件进行组合，如积木一般，不需使用任何粘胶和铁钉，就能组成坚实又美观的受力构件。
+                </p>
+                <p>2.
+                    跳与踩的对应关系是以檐柱为中心，斗拱向内外两侧挑出，每挑出一步，称"一跳"。踩是就斗的数量而言，将正心拱（泥道拱）计算在内，里外各出一跳，出现包括坐斗在内的三个斗，称三踩，斗拱称三踩斗拱；出二跳，则内外各增加一个斗，共五斗，称五踩斗拱；出三跳为七踩斗拱，出四跳为九踩斗拱，等级越高出挑越多，牌坊斗拱可最多做到十一踩。
+                </p>
+                <p>3.
+                    斗拱，是中国古代建筑中的一种重要结构部件，主要用于柱与梁之间的过渡连接，它由一系列斗形和拱形木构件组合而成，通过巧妙的榫卯结构相互咬合，形成稳固的支撑体系。斗拱的形态多样，常见的有龙头拱、如意拱、莲花拱等，根据形态和功能的不同，斗拱可分为多种类型，如大额拱、补间拱等，这些不同类型的斗拱，不仅丰富了古建筑的结构形式，也展现了工匠们的无限创意。
+                </p>
+            </div>
+        </div>
+
+        <div class="fourth-wrapper">
+            <div class="fourth-image fade-on-scroll">
+                <img src="OIP-C.jpg" alt="斗拱细节特写">
+            </div>
+            <div class="fourth-text fade-on-scroll">
+                <h4>📐 斗拱的精密构造</h4>
+                <p>斗拱的独特之处在于其精密的榫卯结构，每个构件都经过精确计算，通过巧妙的咬合方式，无需任何铁钉或粘合剂就能形成稳固的整体。这种结构不仅具有极高的抗震性能，还能有效分散屋顶荷载，体现了中国古代工匠对力学原理的深刻理解和卓越的工程智慧。
+                </p>
+                <p style="margin-top: 20px;">
+                    斗拱的各个构件之间通过榫卯相互连接，形成"柔性节点"，在地震时能够通过变形消耗能量，起到减震作用。这也是为什么许多千年古建筑能够在地震中保存完好的重要原因。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 斗拱构件展示 -->
+    <div class="zl">
+        <a href="#" class="component-link">
+            <div class="zl1 fade-on-scroll">
+                <h3>🪵 斗</h3>
+                <p>斗是斗拱中承托各种拱、昂的方形木块，因状如旧时量米的斗而得名。</p>
+            </div>
+        </a>
+        <a href="#" class="component-link">
+            <div class="zl2 fade-on-scroll">
+                <h3>📐 拱</h3>
+                <p>横向或纵向的弧形木构件，层层出挑，如同飞鸟展翼。</p>
+            </div>
+        </a>
+        <a href="#" class="component-link">
+            <div class="zl2 fade-on-scroll">
+                <h3>⚙️ 升</h3>
+                <p>位于拱的两端，形似小斗，用于承托上一层拱或枋。</p>
+            </div>
+        </a>
+        <a href="#" class="component-link">
+            <div class="zl3 fade-on-scroll">
+                <h3>🌀 翘</h3>
+                <p>与拱相似但方向纵置，向内外出跳，增加出檐深度。</p>
+            </div>
+        </a>
+        <a href="#" class="component-link">
+            <div class="zl4 fade-on-scroll">
+                <h3>📌 昂</h3>
+                <p>斜置的悬挑构件，前端下斜，既起装饰又增强挑檐功能。</p>
+            </div>
+        </a>
+        <a href="#" class="component-link">
+            <div class="zl4 fade-on-scroll">
+                <h3>🔩 耍头、衬枋头</h3>
+                <p>位于最上层，稳定整体构架，与梁架结合。</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- 代表建筑区域 - 轮播组件 -->
+    <div id="c" style="scroll-margin-top: 85px;"></div>
+    <h3 class="section-title"><span>🏛️ 代表建筑</span></h3>
+
+    <div class="carousel" id="carousel">
+        <div class="slides-container" id="slidesContainer"></div>
+        <div class="nav-arrow arrow-left" id="prevArrow">❮</div>
+        <div class="nav-arrow arrow-right" id="nextArrow">❯</div>
+        <div class="dots-container" id="dotsContainer"></div>
+        <div class="autoplay-btn" id="autoplayToggleBtn" title="自动轮播开关">⏸️</div>
+    </div>
+
+    <div class="external-text-area" id="externalTextArea">
+        <div class="external-dynamic-text" id="externalDynamic">
+            <div class="external-title" id="externalTitle">佛光寺东大殿</div>
+            <div class="external-desc" id="externalDesc">唐代遗构，斗拱雄大，出檐深远，七铺作双杪双下昂</div>
+        </div>
+    </div>
+
+    <!-- 形制演变区域 - 可视化图表 -->
+    <div id="d" style="scroll-margin-top: 85px;"></div>
+    <h3 class="section-title"><span>📊 形制演变 · 数据可视化</span></h3>
+
+    <div class="visualization-container fade-on-scroll">
+        <div class="viz-header">
+            <span><i class="fas fa-chart-line"></i> 斗拱形制演变数据可视化 | 从雄大简练到繁密精巧</span>
+            <a href="tupian.html" class="view-full-link" target="_blank">
+                <i class="fas fa-external-link-alt"></i> 查看完整分析报告 →
+            </a>
+        </div>
+
+        <div class="era-selector" id="eraSelector">
+            <button data-era="tang" class="era-btn active">唐 · 佛光寺东大殿</button>
+            <button data-era="song" class="era-btn">宋 · 保国寺大殿/《营造法式》</button>
+            <button data-era="qing" class="era-btn">清 · 故宫太和殿平身科</button>
+        </div>
+
+        <div class="chart-container" id="chordChart"></div>
+        <div class="chart-note"><i class="fas fa-info-circle"></i> 和弦图表示构件连接关系 | 节点可拖拽 | 线条宽度表示传力重要性</div>
+
+        <div class="chart-container" id="barChart"></div>
+        <div class="chart-note"><i class="fas fa-ruler-combined"></i> 斗拱高度占柱高比例演变 · 数据来源：梁思成《中国建筑史》实测报告</div>
+
+        <div class="chart-container full-width-chart" id="sankeyChart"></div>
+        <div class="chart-note"><i class="fas fa-stream"></i> 斗拱特征流变：唐宋雄健→明清装饰 | 铺作数、材份制→斗口制演变示意</div>
+    </div>
+
+    <!-- 建筑大师板块（不限于斗拱研究） -->
+    <div id="f" style="scroll-margin-top: 85px;"></div>
+    <h3 class="section-title"><span>👥 建筑大师 · 中国建筑史的丰碑</span></h3>
+    <div class="people-section">
+        <div class="people-grid">
+            <div class="person-card">
+                <div class="person-image"><img src="https://picsum.photos/id/20/400/300.jpg" alt="梁思成"></div>
+                <div class="person-content">
+                    <h3>梁思成</h3>
+                    <div class="person-year">1901-1972 | 建筑史学家 · 中国建筑教育奠基人</div>
+                    <p>中国建筑史学奠基人，创办清华大学建筑系。毕生致力于中国古建筑研究与保护，1932年起调查测绘全国数千处古建筑，发现并保护佛光寺、应县木塔等珍贵遗产。著《中国建筑史》《清式营造则例》，提出"结构理性主义"观点，是中国建筑史学研究的开创者。
+                    </p>
+                    <div class="person-quote">"中国建筑之个性乃我民族之性格，即艺术与结构之浑然一体。"</div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image"><img src="https://picsum.photos/id/26/400/300.jpg" alt="贝聿铭"></div>
+                <div class="person-content">
+                    <h3>贝聿铭</h3>
+                    <div class="person-year">1917-2019 | 华裔建筑大师 · 现代主义巨匠</div>
+                    <p>20世纪最杰出的建筑大师之一，普利兹克奖得主。作品融合现代主义与中国传统文化精髓，代表作有巴黎卢浮宫金字塔、香港中银大厦、苏州博物馆等。他让世界看见中国建筑师的智慧，是现代建筑与中国传统美学融合的典范。
+                    </p>
+                    <div class="person-quote">"建筑是有生命的，它应该与自然和谐共生，与历史对话。"</div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image"><img src="https://picsum.photos/id/27/400/300.jpg" alt="林徽因"></div>
+                <div class="person-content">
+                    <h3>林徽因</h3>
+                    <div class="person-year">1904-1955 | 建筑学家 · 诗人</div>
+                    <p>中国第一位女性建筑学家，与梁思成共同考察测绘大量古建筑，参与设计国徽、人民英雄纪念碑。在建筑史研究、古建筑保护方面贡献卓著，参与撰写《中国建筑史》，将建筑美学与人文精神完美融合，是20世纪中国建筑界的传奇女性。
+                    </p>
+                    <div class="person-quote">"真正的建筑艺术，是技术与艺术的完美统一，是功能与美学的和谐共生。"</div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image"><img src="https://picsum.photos/id/28/400/300.jpg" alt="刘敦桢"></div>
+                <div class="person-content">
+                    <h3>刘敦桢</h3>
+                    <div class="person-year">1897-1968 | 建筑史学家 · 建筑教育家</div>
+                    <p>中国建筑史研究开拓者之一，与梁思成并称"南刘北梁"。主持调查西南地区古建筑，著《中国建筑史》《苏州古典园林》，是中国古代建筑史研究的奠基人之一。在建筑教育领域培养大批人才，对中国建筑史学体系建立有卓越贡献。
+                    </p>
+                    <div class="person-quote">"研究中国建筑史，不仅是为过去立传，更是为未来寻找方向。"</div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image"><img src="https://picsum.photos/id/29/400/300.jpg" alt="吴良镛"></div>
+                <div class="person-content">
+                    <h3>吴良镛</h3>
+                    <div class="person-year">1922-至今 | 建筑学家 · 人居环境科学创始人</div>
+                    <p>中国科学院院士、中国工程院院士，国家最高科学技术奖得主。提出"人居环境科学"理论，倡导"有机更新"理念，主持北京菊儿胡同改造等经典项目。师从梁思成，是中国现代建筑与城市规划领域的泰斗级人物。
+                    </p>
+                    <div class="person-quote">"建筑是时代的镜子，建筑师应当为人民营造美好的人居环境。"</div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image"><img src="https://picsum.photos/id/30/400/300.jpg" alt="王澍"></div>
+                <div class="person-content">
+                    <h3>王澍</h3>
+                    <div class="person-year">1963-至今 | 当代建筑师 · 普利兹克奖得主</div>
+                    <p>2012年普利兹克建筑奖得主，中国美术学院建筑艺术学院院长。作品融合中国传统建筑智慧与现代设计语言，代表作有宁波博物馆、中国美术学院象山校区等。倡导"业余建筑"理念，致力于传统建造技艺的当代传承与创新。
+                    </p>
+                    <div class="person-quote">"传统不是过去，传统是一种活在当下的精神。好的建筑应该像从土地里生长出来的一样。"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 推荐书籍 -->
+    <div id="e" style="scroll-margin-top: 85px;"></div>
+    <h3 class="section-title"><span>📚 推荐书籍</span></h3>
+    <div class="section-container"
+        style="display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; margin-bottom: 60px;">
+        <div class="book-card fade-on-scroll" data-book="1"
+            style="background: #ffffffdb; border-radius: 28px; width: 260px; padding: 20px; border-left: 8px solid #bc7a4a; cursor: pointer;">
+            <h4 style="color:#b34e3a;">《营造法式》</h4>
+            <p>宋·李诫，中国古建筑法典，斗拱制度集大成。</p>
+            <p style="margin-top: 12px; font-size: 0.85rem; color: #b1624b;">📖 点击查看详情 →</p>
+        </div>
+        <div class="book-card fade-on-scroll" data-book="2"
+            style="background: #ffffffdb; border-radius: 28px; width: 260px; padding: 20px; border-left: 8px solid #bc7a4a; cursor: pointer;">
+            <h4 style="color:#b34e3a;">《清式营造则例》</h4>
+            <p>梁思成，解读晚期斗拱与官式做法。</p>
+            <p style="margin-top: 12px; font-size: 0.85rem; color: #b1624b;">📖 点击查看详情 →</p>
+        </div>
+        <div class="book-card fade-on-scroll" data-book="3"
+            style="background: #ffffffdb; border-radius: 28px; width: 260px; padding: 20px; border-left: 8px solid #bc7a4a; cursor: pointer;">
+            <h4 style="color:#b34e3a;">《中国建筑史》</h4>
+            <p>梁思成，通览斗拱千年演变轨迹。</p>
+            <p style="margin-top: 12px; font-size: 0.85rem; color: #b1624b;">📖 点击查看详情 →</p>
+        </div>
+        <div class="book-card fade-on-scroll" data-book="4"
+            style="background: #ffffffdb; border-radius: 28px; width: 260px; padding: 20px; border-left: 8px solid #bc7a4a; cursor: pointer;">
+            <h4 style="color:#b34e3a;">《斗拱 · 中国古代建筑的精髓》</h4>
+            <p>深入剖析构件组合与模数美学。</p>
+            <p style="margin-top: 12px; font-size: 0.85rem; color: #b1624b;">📖 点击查看详情 →</p>
+        </div>
+    </div>
+
+    <footer>
+        🌟 千年斗拱 · 华夏营造智慧 | 结构之美 · 榫卯传奇
+    </footer>
+
+    <!-- 回到顶部按钮 -->
+    <div class="back-to-top" id="backToTop">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 4l-8 8h6v8h4v-8h6z" />
+        </svg>
+    </div>
+
+    <!-- 构件详情模态框 -->
+    <div id="componentModal" class="detail-modal">
+        <div class="detail-content">
+            <button class="close-modal" id="closeComponentModalBtn">✕</button>
+            <div class="detail-header">
+                <h2 id="modalTitle">构件名称</h2>
+                <p id="modalSubtitle">构件简介</p>
+            </div>
+            <div class="detail-body">
+                <div class="detail-img" id="modalImg"></div>
+                <div class="detail-description" id="modalDescription"></div>
+                <div class="detail-section" id="modalDetailSection"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // 导航栏和返回顶部
+            const navbar = document.querySelector('.navbar');
+            const backToTopBtn = document.getElementById('backToTop');
+
+            function handleScroll() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('sticky-scrolled');
+                } else {
+                    navbar.classList.remove('sticky-scrolled');
+                }
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            }
+
+            handleScroll();
+            window.addEventListener('scroll', handleScroll);
+
+            backToTopBtn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // 页面淡入
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.9s ease';
+            window.addEventListener('load', function () {
+                document.body.style.opacity = '1';
+            });
+            document.body.style.opacity = '1';
+
+            // 滚动淡入效果
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-on-scroll').forEach(el => observer.observe(el));
+
+            // 构件链接点击
+            document.querySelectorAll('.component-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    alert('构件详情页开发中...');
+                });
+            });
+
+            // 导航锚点平滑滚动
+            document.querySelectorAll('.navbar a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId && targetId !== '#') {
+                        const target = document.querySelector(targetId);
+                        if (target) {
+                            e.preventDefault();
+                            const offset = target.getBoundingClientRect().top + window.scrollY - 80;
+                            window.scrollTo({ top: offset, behavior: 'smooth' });
+                        }
+                    }
+                });
+            });
+
+            // ========= 6个构件的详细数据 =========
+            const componentDetails = {
+                dou: {
+                    title: "斗",
+                    subtitle: "承托拱昂的方形木块 · 斗拱的基石",
+                    imgUrl: "https://picsum.photos/id/104/800/500.jpg",
+                    description: `<p><strong>斗</strong>是斗拱中承托各种拱、昂的方形木块，因状如旧时量米的斗而得名。宋《营造法式》中，“科”又称“案”“枓”等。</p>
+                    <p style="margin-top: 15px;">斗的形态方正，顶部有斗耳、斗底之分。斗耳高度占斗高的五分之二，斗底占五分之三。斗的尺寸是斗拱模数体系的基础单位——清代以“斗口”为模数，即斗的开口宽度。</p>
+                    <p style="margin-top: 15px;">在一朵或一攒斗拱的最下层，直接承托正心瓜拱和头翘或头昂的斗，叫作<strong>“坐斗”</strong>，也叫“大斗”。坐斗在宋代时称为“科斗”。</p>
+                    <p style="margin-top: 15px;">在翘或昂的两端的上部，用来承托上一层翘、昂或拱，并能改变其方向的斗，叫作<strong>“十八斗”</strong>。十八斗的形状与坐斗相同，但比坐斗小。因为它的长度为一点八斗口，在宋代“材”制度中属于十八分，所以叫“十八斗”。宋代称为“交互斗”。</p>
+                    <p style="margin-top: 15px;"><strong>平盘斗</strong>是斗的一种，多用在转角斗拱中，其上承托宝瓶或双向相交的拱，一般没有斗耳，所以称平盘斗。</p>`,
+                    detailSection: `<h4>📐 斗的形制与功能</h4>
+                    <ul><li><strong>坐斗（大斗）</strong>：斗拱最下层的斗，直接承托正心瓜拱和头翘或头昂</li>
+                    <li><strong>十八斗（交互斗）</strong>：位于翘或昂两端，承托上层构件，尺寸较小</li>
+                    <li><strong>平盘斗</strong>：用于转角处，无斗耳，承托宝瓶或相交拱</li>
+                    <li><strong>斗耳</strong>：斗上面突出的部分，高度占斗高的五分之二</li>
+                    <li><strong>斗口</strong>：清代建筑模数单位，即斗的开口宽度</li></ul>`
+                },
+                gong: {
+                    title: "拱",
+                    subtitle: "横向弧形构件 · 如飞鸟展翼",
+                    imgUrl: "https://picsum.photos/id/106/800/500.jpg",
+                    description: `<p><strong>拱</strong>是斗拱中横向或纵向的弧形木构件，层层出挑，如同飞鸟展翼，分担屋檐重量。根据位置和功能的不同，拱分为多种类型。</p>
+                    <p style="margin-top: 15px;"><strong>正心拱</strong>：位于檐柱中心线上，与建筑立面平行的拱，分为正心瓜拱和正心万拱。瓜拱较短，万拱较长。</p>
+                    <p style="margin-top: 15px;"><strong>单才拱</strong>：位于檐柱中心线以外的拱，包括单才瓜拱、单才万拱等。清代称为“厢拱”。</p>
+                    <p style="margin-top: 15px;">拱的两端通常承托升或斗，中部与翘或昂相交。拱的曲线优美，既有结构功能又有装饰效果，体现了中国古代工匠对力学和美学的双重把握。</p>`,
+                    detailSection: `<h4>📐 拱的分类</h4>
+                    <ul><li><strong>正心瓜拱</strong>：位于正心位置的最下层拱</li>
+                    <li><strong>正心万拱</strong>：位于正心瓜拱之上，长度更长</li>
+                    <li><strong>单才瓜拱</strong>：位于外跳的瓜拱</li>
+                    <li><strong>单才万拱</strong>：位于外跳的万拱</li>
+                    <li><strong>厢拱</strong>：位于最外跳的拱</li>
+                    <li><strong>泥道拱</strong>：宋代对正心瓜拱的称呼</li></ul>`
+                },
+                sheng: {
+                    title: "升",
+                    subtitle: "形似小斗 · 精密咬合的节点",
+                    imgUrl: "https://picsum.photos/id/126/800/500.jpg",
+                    description: `<p><strong>升</strong>位于拱的两端，形似小斗，用于承托上一层拱或枋，形成精密咬合。宋代称为“斗”，清代称为“升”。</p>
+                    <p style="margin-top: 15px;">升的尺寸比斗小，根据位置不同分为多种：<strong>槽升子</strong>位于正心位置拱的两端；<strong>三才升</strong>位于外跳拱的两端；<strong>散斗</strong>是宋代对三才升的称呼。</p>
+                    <p style="margin-top: 15px;">升与斗、拱、翘、昂等构件通过榫卯连接，形成“柔性节点”，在地震时能够通过变形消耗能量，起到减震作用。</p>`,
+                    detailSection: `<h4>⚙️ 升的分类</h4>
+                    <ul><li><strong>槽升子</strong>：位于正心位置拱的两端，连接正心构件</li>
+                    <li><strong>三才升</strong>：位于外跳拱的两端，承托上层翘或昂</li>
+                    <li><strong>散斗</strong>：宋代对三才升的称呼</li>
+                    <li><strong>齐心斗</strong>：位于拱的中间位置的斗</li></ul>`
+                },
+                qiao: {
+                    title: "翘",
+                    subtitle: "纵向出跳构件 · 增加出檐深度",
+                    imgUrl: "https://picsum.photos/id/127/800/500.jpg",
+                    description: `<p><strong>翘</strong>与拱相似但方向纵置，向内外出跳，增加出檐深度的关键部件。宋代称为“华拱”，清代称为“翘”。</p>
+                    <p style="margin-top: 15px;">翘的形态与拱类似，但方向垂直于建筑立面。翘的每一跳出称为“一跳”，清代称为“一踩”。根据出跳数量，斗拱分为三踩、五踩、七踩、九踩等。</p>
+                    <p style="margin-top: 15px;">翘在斗拱结构中起核心承重作用，将屋顶荷载传递至柱身。唐代斗拱的翘高度可达柱高的一半，出檐深远；明清时期翘的高度比例缩小，装饰功能增强。</p>`,
+                    detailSection: `<h4>🌀 翘的结构</h4>
+                    <ul><li><strong>头翘</strong>：最下层向外跳出的翘</li>
+                    <li><strong>二翘</strong>：第二层向外跳出的翘</li>
+                    <li><strong>跳/踩</strong>：翘每向外挑出一步称“一跳”（清代称“一踩”）</li>
+                    <li><strong>转角翘</strong>：用于转角处的翘，与拱相交</li></ul>`
+                },
+                ang: {
+                    title: "昂",
+                    subtitle: "斜置悬挑构件 · 真假之辨",
+                    imgUrl: "https://picsum.photos/id/128/800/500.jpg",
+                    description: `<p><strong>昂</strong>是斜置的悬挑构件，前端下斜，既起装饰又增强挑檐功能。唐辽时期多见<strong>真昂</strong>——真正的斜向构件，前端下斜，后端上挑，具有实际的结构功能。</p>
+                    <p style="margin-top: 15px;">明清时期，由于斗拱结构功能减弱，出现了<strong>假昂</strong>——昂的形态仅为装饰，实际不起悬挑作用。假昂的尾部被削平，不挑出。</p>
+                    <p style="margin-top: 15px;">根据位置不同，昂分为<strong>下昂</strong>（向下斜出）和<strong>上昂</strong>（向上斜出）。唐代佛光寺东大殿使用双抄双下昂七铺作，是现存最早的实物例证。</p>`,
+                    detailSection: `<h4>📌 昂的类型</h4>
+                    <ul><li><strong>真昂</strong>：唐代辽代多见，实际起悬挑作用，前端下斜，后端上挑</li>
+                    <li><strong>假昂</strong>：明清时期多见，仅为装饰，尾部被削平</li>
+                    <li><strong>下昂</strong>：向下斜出的昂，用于外檐</li>
+                    <li><strong>上昂</strong>：向上斜出的昂，用于室内</li>
+                    <li><strong>双下昂</strong>：两层下昂叠置，唐代佛光寺东大殿使用</li></ul>`
+                },
+                shuatou: {
+                    title: "耍头 · 衬枋头",
+                    subtitle: "稳定构架 · 顶层构件",
+                    imgUrl: "https://picsum.photos/id/129/800/500.jpg",
+                    description: `<p><strong>耍头</strong>和<strong>衬枋头</strong>位于斗拱的最上层，稳定整体构架，与梁架结合，使斗拱群形成整体。</p>
+                    <p style="margin-top: 15px;"><strong>耍头</strong>位于最外跳，前端露出于屋檐下，常雕刻成卷云、蚂蚱等形状，兼具装饰功能。清代称为“蚂蚱头”。</p>
+                    <p style="margin-top: 15px;"><strong>衬枋头</strong>位于最内跳，与梁枋连接，将斗拱的荷载传递至梁架。宋代称为“衬枋头”，清代称为“桁碗”。</p>
+                    <p style="margin-top: 15px;">耍头和衬枋头是斗拱与梁架的过渡构件，它们的出现标志着斗拱从独立承重体系向与梁架协同工作的转变。</p>`,
+                    detailSection: `<h4>🔩 顶层构件功能</h4>
+                    <ul><li><strong>耍头（蚂蚱头）</strong>：位于最外跳，装饰性强，与挑檐枋连接</li>
+                    <li><strong>衬枋头（桁碗）</strong>：位于最内跳，与梁架连接，传递荷载</li>
+                    <li><strong>梁架连接</strong>：衬枋头与梁枋结合，形成整体屋架</li>
+                    <li><strong>装饰雕刻</strong>：耍头常雕刻为卷云、蚂蚱、龙头等形状</li></ul>`
+                }
+            };
+
+            // 获取构件模态框元素
+            const componentModal = document.getElementById('componentModal');
+            const closeComponentBtn = document.getElementById('closeComponentModalBtn');
+
+            function closeComponentModal() {
+                componentModal.style.opacity = '0';
+                setTimeout(() => {
+                    componentModal.style.display = 'none';
+                }, 300);
+            }
+
+            function openComponentModal(componentId) {
+                const data = componentDetails[componentId];
+                if (!data) return;
+
+                document.getElementById('modalTitle').textContent = data.title;
+                document.getElementById('modalSubtitle').textContent = data.subtitle;
+                document.getElementById('modalImg').innerHTML = `<img src="${data.imgUrl}" alt="${data.title}示意图">`;
+                document.getElementById('modalDescription').innerHTML = data.description;
+                document.getElementById('modalDetailSection').innerHTML = data.detailSection;
+
+                componentModal.style.display = 'flex';
+                setTimeout(() => {
+                    componentModal.style.opacity = '1';
+                }, 10);
+            }
+
+            // 绑定卡片点击事件
+            document.querySelectorAll('.component-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const component = card.getAttribute('data-component');
+                    if (component) openComponentModal(component);
+                });
+            });
+
+            // 关闭构件模态框
+            if (closeComponentBtn) {
+                closeComponentBtn.addEventListener('click', closeComponentModal);
+            }
+            componentModal.addEventListener('click', (e) => {
+                if (e.target === componentModal) closeComponentModal();
+            });
+
+            // ========= 可视化图表脚本 =========
+            const ratioData = {
+                categories: ['唐 (857)', '宋 (1013)', '辽金 (1056-1143)', '元 (1271-1368)', '明 (1420)', '清 (1695)'],
+                ratios: [0.50, 0.40, 0.38, 0.32, 0.22, 0.18],
+                buildingNames: ['佛光寺东大殿', '保国寺大殿', '应县木塔/崇福寺', '永乐宫龙虎殿', '明长陵祾恩殿', '故宫太和殿']
+            };
+
+            const allComponents = ['大斗(坐斗)', '翘(华拱)', '正心瓜拱', '正心万拱', '昂', '耍头', '厢拱', '三才升', '槽升子', '衬方头'];
+
+            const tangMatrix = [
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+                [0, 1, 0, 1, 0, 0, 0, 0, 1, 0],
+                [0, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+                [0, 1, 0, 1, 0, 1, 1, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0, 1, 0, 0],
+                [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            ];
+
+            const songMatrix = [
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+                [0, 1, 0, 1, 0, 0, 0, 0, 1, 0],
+                [0, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+                [0, 1, 0, 1, 0, 1, 0, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+                [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            ];
+
+            const qingMatrix = [
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+                [0, 1, 0, 1, 0, 0, 0, 0, 1, 0],
+                [0, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+                [0, 1, 0, 1, 0, 1, 1, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+                [0, 0, 0, 0, 1, 0, 0, 1, 0, 0],
+                [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+            ];
+
+            function buildGraphData(matrix, nodes) {
+                let links = [];
+                for (let i = 0; i < matrix.length; i++) {
+                    for (let j = i + 1; j < matrix[i].length; j++) {
+                        if (matrix[i][j] > 0) {
+                            let strength = 1;
+                            if ((nodes[i] === '大斗(坐斗)' && nodes[j] === '翘(华拱)') ||
+                                (nodes[i] === '翘(华拱)' && nodes[j] === '昂')) strength = 1.2;
+                            links.push({ source: i, target: j, value: strength });
+                        }
+                    }
+                }
+                return { nodes: nodes.map(name => ({ name: name })), links: links };
+            }
+
+            let chordChart = null;
+
+            function renderChordChart(era) {
+                let matrixData;
+                if (era === 'tang') {
+                    matrixData = tangMatrix;
+                } else if (era === 'song') {
+                    matrixData = songMatrix;
+                } else {
+                    matrixData = qingMatrix;
+                }
+                const graphData = buildGraphData(matrixData, allComponents);
+                const option = {
+                    tooltip: { trigger: 'item', formatter: (params) => params.dataType === 'node' ? params.name : `${params.data.source} ⟷ ${params.data.target}` },
+                    series: [{
+                        type: 'graph',
+                        layout: 'force',
+                        force: { repulsion: 500, edgeLength: 120, gravity: 0.1 },
+                        roam: true,
+                        draggable: true,
+                        data: graphData.nodes,
+                        links: graphData.links,
+                        label: { show: true, position: 'right', fontSize: 10, formatter: '{b}', color: '#5a3c1e' },
+                        lineStyle: { color: 'source', curveness: 0.3, width: 2, opacity: 0.7 },
+                        emphasis: { focus: 'adjacency' },
+                        itemStyle: { borderColor: '#fff', borderWidth: 1, color: (params) => ['#bf8f5c', '#aa7a48', '#c69765', '#b5834a', '#d9a066', '#c28a4b', '#e2b27c', '#b27538', '#cb924e', '#a36f38'][params.dataIndex % 10] }
+                    }]
+                };
+                if (!chordChart) chordChart = echarts.init(document.getElementById('chordChart'));
+                chordChart.setOption(option, true);
+            }
+
+            function initBarChart() {
+                const chartDom = document.getElementById('barChart');
+                const myChart = echarts.init(chartDom);
+                myChart.setOption({
+                    tooltip: { trigger: 'axis', formatter: (params) => `<strong>${ratioData.categories[params[0].dataIndex]}</strong><br/>斗拱高/柱高比 ≈ ${params[0].value}<br/>实例：${ratioData.buildingNames[params[0].dataIndex]}` },
+                    grid: { top: 35, left: 55, right: 20, bottom: 30 },
+                    xAxis: { type: 'category', data: ratioData.categories, axisLabel: { rotate: 25, fontSize: 11, color: '#6a4a2a' } },
+                    yAxis: { type: 'value', name: '斗拱高度 / 柱高', min: 0, max: 0.65 },
+                    series: [{ type: 'bar', data: ratioData.ratios, itemStyle: { borderRadius: [6, 6, 0, 0], color: '#c28a4b' }, barWidth: '50%' }]
+                });
+                return myChart;
+            }
+
+            function initSankeyChart() {
+                const nodes = [
+                    { name: '唐代斗拱' }, { name: '宋代斗拱' }, { name: '辽金斗拱' }, { name: '元代斗拱' }, { name: '明代斗拱' }, { name: '清代斗拱' },
+                    { name: '双抄双下昂' }, { name: '偷心造/计心造' }, { name: '补间铺作1朵' }, { name: '补间铺作2~4朵' }, { name: '材份制' }, { name: '斗口制' },
+                    { name: '结构承重为主' }, { name: '装饰性增强' }, { name: '昂变为假昂' }, { name: '斗拱高度占比降低' }
+                ];
+                const links = [
+                    { source: '唐代斗拱', target: '双抄双下昂', value: 1 }, { source: '唐代斗拱', target: '偷心造/计心造', value: 0.8 },
+                    { source: '唐代斗拱', target: '补间铺作1朵', value: 1 }, { source: '唐代斗拱', target: '材份制', value: 1 },
+                    { source: '唐代斗拱', target: '结构承重为主', value: 1 }, { source: '宋代斗拱', target: '材份制', value: 1 },
+                    { source: '辽金斗拱', target: '材份制', value: 1 }, { source: '元代斗拱', target: '装饰性增强', value: 0.5 },
+                    { source: '明代斗拱', target: '斗口制萌芽', value: 0.7 }, { source: '明代斗拱', target: '装饰性增强', value: 0.8 },
+                    { source: '清代斗拱', target: '斗口制', value: 1 }, { source: '清代斗拱', target: '装饰性增强', value: 1 },
+                    { source: '清代斗拱', target: '昂变为假昂', value: 1 }, { source: '清代斗拱', target: '斗拱高度占比降低', value: 1 },
+                    { source: '唐代斗拱', target: '宋代斗拱', value: 0.8 }, { source: '宋代斗拱', target: '辽金斗拱', value: 0.7 },
+                    { source: '宋代斗拱', target: '元代斗拱', value: 0.6 }, { source: '元代斗拱', target: '明代斗拱', value: 0.7 },
+                    { source: '明代斗拱', target: '清代斗拱', value: 0.9 }, { source: '材份制', target: '斗口制', value: 0.8 },
+                    { source: '结构承重为主', target: '装饰性增强', value: 0.9 }
+                ];
+                const chart = echarts.init(document.getElementById('sankeyChart'));
+                chart.setOption({
+                    tooltip: { trigger: 'item' },
+                    series: { type: 'sankey', data: nodes, links: links, lineStyle: { color: 'gradient', opacity: 0.4 }, label: { fontSize: 10, color: '#6b4c2c' }, nodeWidth: 20, draggable: true }
+                });
+            }
+
+            function highlightBarByEra(era) {
+                const barDom = document.getElementById('barChart');
+                const barInstance = echarts.getInstanceByDom(barDom);
+                if (!barInstance) return;
+                let highlightIndex = era === 'tang' ? 0 : (era === 'song' ? 1 : 5);
+                const seriesData = ratioData.ratios.map((val, idx) => ({
+                    value: val,
+                    itemStyle: idx === highlightIndex ? { color: '#e5a259', shadowBlur: 8 } : { color: '#c28a4b' }
+                }));
+                barInstance.setOption({ series: [{ data: seriesData }] });
+            }
+
+            function bindEraSwitcher() {
+                const btns = document.querySelectorAll('.era-btn');
+                btns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const era = btn.getAttribute('data-era');
+                        btns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        renderChordChart(era);
+                        highlightBarByEra(era);
+                    });
+                });
+            }
+
+            initBarChart();
+            renderChordChart('tang');
+            initSankeyChart();
+            bindEraSwitcher();
+            highlightBarByEra('tang');
+
+            window.addEventListener('resize', () => {
+                if (chordChart) chordChart.resize();
+                const bar = echarts.getInstanceByDom(document.getElementById('barChart'));
+                if (bar) bar.resize();
+                const sankey = echarts.getInstanceByDom(document.getElementById('sankeyChart'));
+                if (sankey) sankey.resize();
+            });
+
+            // ========= 书籍详情功能 =========
+            const bookDetails = {
+                1: { title: "《营造法式》", subtitle: "宋·李诫 著 | 中国古建筑法典", content: "《营造法式》是北宋官方颁布的一部建筑设计、施工的规范书，由将作监李诫编修。全书共34卷，分为释名、诸作制度、功限、料例、图样等部分，系统总结了宋代及以前的建筑技术与经验。其中关于斗拱的论述尤为精详，首次确立了以'材'为模数的斗拱设计体系。", keyPoints: "确立'材分模数'制度\n详细记载四种铺作类型\n规范斗拱构件尺寸比例", impact: "影响后世近千年，元明清三代官式建筑均以此为准绳。" },
+                2: { title: "《清式营造则例》", subtitle: "梁思成 著 | 解读清代官式建筑", content: "《清式营造则例》是梁思成先生于1934年完成的学术著作，是中国近代第一部系统研究清代官式建筑的专著。书中对斗拱的论述尤为透彻，首次用现代科学方法分析了清代斗拱的'斗口'模数制度。", keyPoints: "建立'斗口'模数体系\n首次科学分析清式斗拱\n包含大量实测图纸", impact: "中国建筑史学奠基之作，培养了几代建筑史学者。" },
+                3: { title: "《中国建筑史》", subtitle: "梁思成 著 | 通览华夏营造千年", content: "《中国建筑史》是梁思成先生历时多年完成的宏篇巨著，第一次系统梳理了中国建筑从上古至清末的发展脉络。书中对斗拱的演变进行了贯通性论述，清晰勾勒出斗拱从萌芽到成熟再到装饰化的完整轨迹。", keyPoints: "首次完整梳理中国建筑史\n贯通论述斗拱两千年演变\n结合考古与文献双重证据", impact: "中国建筑史学的开山之作，奠定了该学科的研究范式。" },
+                4: { title: "《斗拱 · 中国古代建筑的精髓》", subtitle: "深度解析斗拱之美 | 结构艺术与哲学", content: "本书专注于斗拱这一中国建筑核心构件，从工程技术、美学设计、文化哲学三个维度进行深度剖析。收录了佛光寺、独乐寺、应县木塔、太和殿等经典建筑的斗拱测绘数据。", keyPoints: "三维建模复原失传形制\n高清摄影展现细节之美\n力学分析与文化解读并重", impact: "当代斗拱研究的集大成之作，荣获中国建筑图书奖。" }
+            };
+
+            let bookModal = null;
+
+            function createBookModal() {
+                const modalDiv = document.createElement('div');
+                modalDiv.id = 'bookModal';
+                modalDiv.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:2000;display:none;justify-content:center;align-items:center;opacity:0;transition:opacity 0.3s;`;
+                const modalContent = document.createElement('div');
+                modalContent.style.cssText = `background:linear-gradient(135deg,#fffaf3,#fef5ea);max-width:700px;width:90%;max-height:85vh;border-radius:32px;padding:40px;position:relative;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,0.3);border:1px solid rgba(188,143,107,0.3);`;
+                modalContent.innerHTML = `<button id="closeBookModalBtn" style="position:sticky;top:0;float:right;background:#b1624b;color:white;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:10;">✕</button><div id="bookModalContent"></div>`;
+                modalDiv.appendChild(modalContent);
+                document.body.appendChild(modalDiv);
+
+                const closeBookBtn = document.getElementById('closeBookModalBtn');
+                closeBookBtn.addEventListener('click', () => closeBookModal());
+                modalDiv.addEventListener('click', (e) => { if (e.target === modalDiv) closeBookModal(); });
+                return modalDiv;
+            }
+
+            function closeBookModal() {
+                if (bookModal) {
+                    bookModal.style.opacity = '0';
+                    setTimeout(() => {
+                        bookModal.style.display = 'none';
+                    }, 300);
+                }
+            }
+
+            function openBookDetail(bookId) {
+                const book = bookDetails[bookId];
+                if (!book) return;
+                if (!bookModal) bookModal = createBookModal();
+
+                document.getElementById('bookModalContent').innerHTML = `
+                    <h2 style="color:#8b3c2c;font-size:2rem;margin-bottom:8px;border-left:4px solid #c28a65;padding-left:20px;">${book.title}</h2>
+                    <p style="color:#b1624b;margin-bottom:24px;padding-left:24px;">${book.subtitle}</p>
+                    <div style="background:rgba(188,143,107,0.1);border-radius:20px;padding:20px;margin-bottom:24px;"><p>${book.content}</p></div>
+                    <div style="background:#f5ede3;border-radius:20px;padding:20px;margin-bottom:20px;"><h3 style="color:#b1624b;">📖 核心要点</h3><p style="white-space:pre-line;">${book.keyPoints}</p></div>
+                    <div style="background:linear-gradient(135deg,#fef0e0,#fae8d8);border-radius:20px;padding:20px;"><h3 style="color:#b1624b;">🏆 历史影响</h3><p>${book.impact}</p></div>
+                    <div style="margin-top:24px;text-align:center;"><button id="closeDetailBtn" style="background:#b1624b;color:white;border:none;padding:12px 32px;border-radius:40px;cursor:pointer;">关闭</button></div>`;
+
+                bookModal.style.display = 'flex';
+                setTimeout(() => { bookModal.style.opacity = '1'; }, 10);
+
+                const closeDetailBtn = document.getElementById('closeDetailBtn');
+                if (closeDetailBtn) closeDetailBtn.addEventListener('click', closeBookModal);
+            }
+
+            document.querySelectorAll('.book-card').forEach(card => {
+                card.addEventListener('click', () => openBookDetail(card.getAttribute('data-book')));
+            });
+
+            // ========= 轮播组件脚本 =========
+            const slidesData = [
+                { imgUrl: "佛光寺东大殿.jpg", innerTitle: "佛光寺东大殿", innerDesc: "唐代遗构，斗拱雄大，出檐深远，七铺作双杪双下昂", externalTitle: "🏛️ 佛光寺东大殿", externalDesc: "中国现存规模最大的唐代木构建筑，梁思成先生誉为'中国第一国宝'" },
+                { imgUrl: "应县木塔.jpg", innerTitle: "应县木塔", innerDesc: "千年辽塔，共用斗拱六十余种，结构奇巧", externalTitle: "🗼 应县木塔", externalDesc: "世界最高木结构建筑，全塔无钉无铆，历经千年地震战火屹立不倒" },
+                { imgUrl: "少林寺塔林.jpg", innerTitle: "少林寺塔林", innerDesc: "砖石斗拱与密檐式塔的完美结合", externalTitle: "⛩️ 少林寺塔林", externalDesc: "中国最大的塔林，历代高僧墓塔，展现宋金元明清斗拱演变" },
+                { imgUrl: "蓟县独乐寺.jpg", innerTitle: "蓟县独乐寺", innerDesc: "辽代观音阁，斗拱粗壮，二十四钟不同斗拱样式", externalTitle: "🏯 蓟县独乐寺", externalDesc: "现存最古老的木结构高层楼阁，斗拱种类丰富，承上启下的重要实例" },
+                { imgUrl: "紫禁城太和殿.jpg", innerTitle: "紫禁城太和殿", innerDesc: "明清重檐庑殿顶，上檐九踩斗拱，装饰华丽等级至高", externalTitle: "👑 紫禁城太和殿", externalDesc: "中国现存最大的木构殿堂，斗拱装饰达到巅峰，体现皇权至高无上" }
+            ];
+
+            let currentIndex = 0, slideElements = [], autoTimer = null, isAutoEnabled = true, isTransitioning = false, isHoverPaused = false;
+            const slidesContainer = document.getElementById('slidesContainer'), dotsContainer = document.getElementById('dotsContainer'), prevBtn = document.getElementById('prevArrow'), nextBtn = document.getElementById('nextArrow'), carouselEl = document.getElementById('carousel'), autoplayToggleBtn = document.getElementById('autoplayToggleBtn'), externalTitle = document.getElementById('externalTitle'), externalDesc = document.getElementById('externalDesc'), externalDynamicDiv = document.getElementById('externalDynamic');
+
+            function updateExternalText() { externalDynamicDiv.classList.remove('text-fade-up'); void externalDynamicDiv.offsetWidth; externalDynamicDiv.classList.add('text-fade-up'); externalTitle.textContent = slidesData[currentIndex].externalTitle; externalDesc.textContent = slidesData[currentIndex].externalDesc; }
+            function updateDisplay() { slideElements.forEach((s, i) => i === currentIndex ? s.classList.add('active') : s.classList.remove('active')); document.querySelectorAll('.dot').forEach((d, i) => i === currentIndex ? d.classList.add('active') : d.classList.remove('active')); updateExternalText(); }
+            function goToSlide(i) { let n = i; if (n < 0) n = slidesData.length - 1; if (n >= slidesData.length) n = 0; if (n === currentIndex || isTransitioning) return; isTransitioning = true; currentIndex = n; updateDisplay(); setTimeout(() => isTransitioning = false, 650); resetAutoTimer(); }
+            function nextSlide() { goToSlide(currentIndex + 1); }
+            function prevSlide() { goToSlide(currentIndex - 1); }
+            function startAutoRotation() { if (autoTimer) clearInterval(autoTimer); if (isAutoEnabled && !isHoverPaused) autoTimer = setInterval(() => { if (!isTransitioning) nextSlide(); }, 3800); }
+            function stopAutoRotation() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+            function resetAutoTimer() { stopAutoRotation(); startAutoRotation(); }
+            function toggleAutoPlay() { isAutoEnabled = !isAutoEnabled; autoplayToggleBtn.textContent = isAutoEnabled ? "⏸️" : "▶️"; if (!isAutoEnabled) stopAutoRotation(); else if (!isHoverPaused) resetAutoTimer(); }
+            function buildSlides() { slidesContainer.innerHTML = ''; dotsContainer.innerHTML = ''; slidesData.forEach((item, idx) => { let slide = document.createElement('div'); slide.className = 'slide'; if (idx === 0) slide.classList.add('active'); slide.innerHTML = `<img src="${item.imgUrl}" alt="${item.innerTitle}" class="slide-img"><div class="slide-inner-caption"><div class="inner-title">${item.innerTitle}</div><div class="inner-desc">${item.innerDesc}</div></div>`; slidesContainer.appendChild(slide); slideElements.push(slide); let dot = document.createElement('div'); dot.className = 'dot'; if (idx === 0) dot.classList.add('active'); dot.addEventListener('click', () => goToSlide(idx)); dotsContainer.appendChild(dot); }); }
+            carouselEl.addEventListener('mouseenter', () => { if (isAutoEnabled) { isHoverPaused = true; stopAutoRotation(); } });
+            carouselEl.addEventListener('mouseleave', () => { if (isAutoEnabled) { isHoverPaused = false; resetAutoTimer(); } });
+            prevBtn.addEventListener('click', prevSlide); nextBtn.addEventListener('click', nextSlide); autoplayToggleBtn.addEventListener('click', toggleAutoPlay);
+            buildSlides(); updateDisplay(); startAutoRotation();
+        })();
+    </script>
+</body>
+
+</html>
